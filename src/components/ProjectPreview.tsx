@@ -133,100 +133,47 @@ export default function ProjectPreview({
     );
   }
 
-  if (variant === "civitas") {
-    return (
-      <div className="relative flex h-64 w-full flex-col justify-between overflow-hidden border border-[#555555]/50 bg-[#070707] p-4 font-mono text-[11px] transition-colors duration-500 group-hover:border-white/50 sm:h-72 sm:p-5">
-        <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-[#999999]">
-          <span>CIVIC VERIFICATION FRAME</span>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setCivitasVerified((prev) => !prev);
-            }}
-            className="border border-[#555555] px-2 py-0.5 text-[10px] text-white transition-colors hover:border-white"
-          >
-            {civitasVerified ? "GEO LOCKED" : "CAPTURE"}
-          </button>
-        </div>
-
-        <div className="relative my-2 flex flex-1 items-center justify-center border border-dashed border-[#555555]/60">
-          {/* Minimalist monochrome viewfinder reticle */}
-          <div className="pointer-events-none absolute left-2 top-2 h-3 w-3 border-l border-t border-white/60" />
-          <div className="pointer-events-none absolute right-2 top-2 h-3 w-3 border-r border-t border-white/60" />
-          <div className="pointer-events-none absolute bottom-2 left-2 h-3 w-3 border-b border-l border-white/60" />
-          <div className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b border-r border-white/60" />
-
-          <div className="flex flex-col items-center gap-2 text-center">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-white/60">
-              <div
-                className={`h-2 w-2 rounded-full transition-all duration-300 ${
-                  civitasVerified ? "scale-100 bg-white" : "scale-75 bg-[#555555]"
-                }`}
-              />
-            </div>
-            <span className="text-[10px] tracking-[0.18em] text-[#CCCCCC]">
-              {civitasVerified
-                ? "LIVE PHOTO + LOCATION VERIFIED"
-                : "AWAITING LIVE CAPTURE"}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-[#555555]">
-          <span>CIVIC ACCOUNTABILITY · TELEMETRY</span>
-          <span
-            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-              isHovered ? "bg-white" : "bg-[#555555]"
-            }`}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  // hackorbit
   return (
     <div className="relative flex h-64 w-full flex-col justify-between overflow-hidden border border-[#555555]/50 bg-[#070707] p-4 font-mono text-[11px] transition-colors duration-500 group-hover:border-white/50 sm:h-72 sm:p-5">
       <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-[#999999]">
-        <span>HACKORBIT // COMMUNITY</span>
-        <span className="text-[10px] text-white">STUDENT TECH CLUB</span>
+        <span>CIVIC VERIFICATION FRAME</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setCivitasVerified((prev) => !prev);
+          }}
+          className="border border-[#555555] px-2 py-0.5 text-[10px] text-white transition-colors hover:border-white"
+        >
+          {civitasVerified ? "GEO LOCKED" : "CAPTURE"}
+        </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden py-3">
-        <svg viewBox="0 0 260 120" className="h-full w-full" fill="none">
-          <ellipse
-            cx="130"
-            cy="60"
-            rx="98"
-            ry="34"
-            stroke="#555555"
-            strokeWidth="0.9"
-            transform="rotate(-10 130 60)"
-          />
-          <ellipse
-            cx="130"
-            cy="60"
-            rx="68"
-            ry="22"
-            stroke="#ffffff"
-            strokeOpacity="0.45"
-            strokeWidth="0.9"
-            transform="rotate(12 130 60)"
-          />
-          <circle cx="130" cy="60" r="4" fill="#ffffff" />
-          <circle cx="222" cy="44" r="2.5" fill="#999999" />
-          <circle cx="52" cy="74" r="2.5" fill="#ffffff" />
-        </svg>
-        <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-between px-1 text-[10px] text-[#999999]">
-          <span>BUILD</span>
-          <span>COLLABORATE</span>
-          <span>SHIP</span>
+      <div className="relative my-2 flex flex-1 items-center justify-center border border-dashed border-[#555555]/60">
+        {/* Minimalist monochrome viewfinder reticle */}
+        <div className="pointer-events-none absolute left-2 top-2 h-3 w-3 border-l border-t border-white/60" />
+        <div className="pointer-events-none absolute right-2 top-2 h-3 w-3 border-r border-t border-white/60" />
+        <div className="pointer-events-none absolute bottom-2 left-2 h-3 w-3 border-b border-l border-white/60" />
+        <div className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b border-r border-white/60" />
+
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-white/60">
+            <div
+              className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                civitasVerified ? "scale-100 bg-white" : "scale-75 bg-[#555555]"
+              }`}
+            />
+          </div>
+          <span className="text-[10px] tracking-[0.18em] text-[#CCCCCC]">
+            {civitasVerified
+              ? "LIVE PHOTO + LOCATION VERIFIED"
+              : "AWAITING LIVE CAPTURE"}
+          </span>
         </div>
       </div>
 
       <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-[#555555]">
-        <span>COMMUNITY HUB · EVENTS</span>
+        <span>CIVIC ACCOUNTABILITY · TELEMETRY</span>
         <span
           className={`h-1.5 w-1.5 rounded-full transition-colors ${
             isHovered ? "bg-white" : "bg-[#555555]"

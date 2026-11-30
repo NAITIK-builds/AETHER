@@ -66,8 +66,8 @@ export default function AboutSection() {
               data-about-reveal
               className={`leading-relaxed ${
                 idx === 0
-                  ? "text-xl font-light text-white/95 sm:text-2xl sm:leading-relaxed"
-                  : "text-base font-normal text-[#999999] sm:text-lg sm:leading-relaxed"
+                  ? "text-xl font-light text-white sm:text-2xl sm:leading-relaxed"
+                  : "text-base font-normal text-[#B5B5B5] sm:text-lg sm:leading-relaxed"
               }`}
             >
               {paragraph}

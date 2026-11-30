@@ -56,8 +56,8 @@ export default function ProjectsSection() {
           SELECTED WORKS.
         </h2>
         <p className="max-w-sm text-sm text-[#999999]">
-          Interactive products built around publishing, civic verification,
-          healthcare connectivity, and student communities.
+          Interactive products built around publishing, healthcare connectivity,
+          and civic verification.
         </p>
       </div>
 
@@ -82,10 +82,22 @@ export default function ProjectsSection() {
                   </div>
 
                   <h3 className="text-4xl font-semibold tracking-tight text-white transition-transform duration-500 group-hover:translate-x-2 sm:text-5xl">
-                    {project.index}. {project.title}
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-baseline gap-3 hover:opacity-90"
+                    >
+                      <span>
+                        {project.index}. {project.title}
+                      </span>
+                      <span className="font-mono text-base font-normal text-[#999999] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white">
+                        ↗
+                      </span>
+                    </a>
                   </h3>
 
-                  <p className="max-w-lg text-base leading-relaxed text-[#999999] sm:text-lg">
+                  <p className="max-w-lg text-base leading-relaxed text-[#B0B0B0] sm:text-lg">
                     {project.description}
                   </p>
                 </div>
@@ -100,15 +112,27 @@ export default function ProjectsSection() {
                     ))}
                   </ul>
 
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="border border-[#555555]/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#999999] transition-colors group-hover:border-[#555555] group-hover:text-white"
-                      >
-                        {tech}
-                      </span>
-                    ))}
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <div className="flex flex-wrap gap-2">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="border border-[#555555]/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#999999] transition-colors group-hover:border-[#555555] group-hover:text-white"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#555555] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-[#050505]"
+                    >
+                      <span>VISIT LIVE</span>
+                      <span>↗</span>
+                    </a>
                   </div>
                 </div>
               </div>

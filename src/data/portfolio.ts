@@ -6,7 +6,8 @@ export interface ProjectItem {
   description: string;
   highlights: string[];
   technologies: string[];
-  previewVariant: "papr" | "arterysync" | "civitas" | "hackorbit";
+  liveUrl: string;
+  previewVariant: "papr" | "arterysync" | "civitas";
 }
 
 export interface SkillGroup {
@@ -20,6 +21,10 @@ export interface AchievementItem {
   title: string;
   context: string;
   yearOrTag: string;
+  link?: {
+    label: string;
+    url: string;
+  };
 }
 
 export const PORTFOLIO_COPY = {
@@ -44,9 +49,9 @@ export const PORTFOLIO_COPY = {
     index: "05",
     label: "CONTACT",
     heading: "HAVE AN IDEA? LET'S BUILD IT.",
-    email: "naitikwebdev@gmail.com",
+    email: "naitikwebdev001@gmail.com",
     github: "https://github.com/NAITIK-builds",
-    linkedin: "https://www.linkedin.com/in/naitik-vishwakarma-9b78b832/",
+    linkedin: "https://www.linkedin.com/in/naitik-vishwakarma-9b78b8324",
   },
 } as const;
 
@@ -106,6 +111,7 @@ export const PROJECTS: ProjectItem[] = [
       "AI-Assisted Writing Workflow",
     ],
     technologies: ["Next.js", "React", "Markdown", "Node.js", "MongoDB"],
+    liveUrl: "https://pappr.vercel.app/",
     previewVariant: "papr",
   },
   {
@@ -121,6 +127,7 @@ export const PROJECTS: ProjectItem[] = [
       "Donor Verification Flow",
     ],
     technologies: ["React", "Node.js", "Express.js", "MongoDB", "Geolocation"],
+    liveUrl: "https://arterysync.vercel.app/",
     previewVariant: "arterysync",
   },
   {
@@ -136,22 +143,8 @@ export const PROJECTS: ProjectItem[] = [
       "Civic Accountability Tracking",
     ],
     technologies: ["Next.js", "React", "Node.js", "SQL", "Location APIs"],
+    liveUrl: "https://civitas-pied.vercel.app/",
     previewVariant: "civitas",
-  },
-  {
-    id: "hackorbit",
-    index: "04",
-    title: "HackOrbit",
-    category: "Community Platform",
-    description:
-      "A technology club website built for a student community.",
-    highlights: [
-      "Community Identity & Typography",
-      "Event & Initiative Showcase",
-      "Responsive Minimal Architecture",
-    ],
-    technologies: ["React", "Next.js", "Tailwind CSS", "UI/UX Design"],
-    previewVariant: "hackorbit",
   },
 ];
 
@@ -161,13 +154,21 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     title: "380+ LeetCode problems solved.",
     context: "Algorithmic Problem Solving & Data Structures",
     yearOrTag: "ALGORITHMS",
+    link: {
+      label: "LEETCODE PROFILE",
+      url: "https://leetcode.com/u/EleetNaitik/",
+    },
   },
   {
     index: "02",
     title:
       "Presented research on Phishing URL Detection using Minimal-Feature Machine Learning.",
-    context: "Applied Machine Learning & Cybersecurity Research",
+    context: "Published on IEEE Xplore",
     yearOrTag: "RESEARCH",
+    link: {
+      label: "IEEE XPLORE",
+      url: "https://ieeexplore.ieee.org/document/11679599",
+    },
   },
   {
     index: "03",

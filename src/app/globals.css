@@ -20,7 +20,6 @@
 html {
   background-color: #050505;
   color: #ffffff;
-  scroll-behavior: smooth;
   scroll-padding-top: 2rem;
   overflow-x: clip;
 }

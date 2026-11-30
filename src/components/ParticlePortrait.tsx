@@ -167,10 +167,10 @@ export default function ParticlePortrait({
     uniforms.uTime.value = t;
     uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Smooth opacity modulation: prominent on Hero, restrained behind editorial sections
-    const heroFade = 1 - Math.min(1, Math.max(0, (scroll - 0.03) / 0.14));
-    const contactLift = Math.max(0, (scroll - 0.82) / 0.18) * 0.14;
-    const targetOpacity = 0.36 + heroFade * 0.64 + contactLift;
+    // Smooth opacity modulation: prominent on Hero, whisper-subtle behind editorial sections
+    const heroFade = 1 - Math.min(1, Math.max(0, (scroll - 0.02) / 0.11));
+    const contactLift = Math.max(0, (scroll - 0.85) / 0.15) * 0.06;
+    const targetOpacity = 0.15 + heroFade * 0.85 + contactLift;
     uniforms.uOpacityScale.value +=
       (targetOpacity - uniforms.uOpacityScale.value) * 0.08;
 

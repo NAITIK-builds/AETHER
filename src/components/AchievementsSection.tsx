@@ -78,9 +78,22 @@ export default function AchievementsSection() {
                 </h3>
               </div>
 
-              <p className="font-mono text-xs text-[#999999] md:text-right">
-                {item.context}
-              </p>
+              <div className="flex flex-col items-start gap-2 md:items-end">
+                <p className="font-mono text-xs text-[#999999] md:text-right">
+                  {item.context}
+                </p>
+                {item.link && (
+                  <a
+                    href={item.link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-[#555555]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-[#050505]"
+                  >
+                    <span>{item.link.label}</span>
+                    <span>↗</span>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         ))}
