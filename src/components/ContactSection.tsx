@@ -148,7 +148,7 @@ export default function ContactSection() {
 
         <div className="flex flex-col justify-between gap-2 border-t border-white/10 pt-8 font-mono text-[10px] uppercase tracking-[0.2em] text-[#555555] sm:flex-row">
           <span>NAITIK VISHWAKARMA</span>
-          <span>PERSONAL PORTFOLIO — 2026</span>
+          <span>PERSONAL PORTFOLIO</span>
         </div>
       </div>
     </footer>

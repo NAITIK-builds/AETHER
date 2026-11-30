@@ -21,6 +21,7 @@ html {
   background-color: #050505;
   color: #ffffff;
   scroll-behavior: smooth;
+  scroll-padding-top: 2rem;
   overflow-x: clip;
 }
 
@@ -57,6 +58,7 @@ body {
 }
 
 @media (pointer: fine) {
+
   .custom-cursor-active,
   .custom-cursor-active a,
   .custom-cursor-active button {
@@ -72,10 +74,8 @@ body {
 
 /* Subtle film/grain vignette without any color */
 .vignette-overlay {
-  background: radial-gradient(
-    circle at 50% 45%,
-    transparent 35%,
-    rgba(5, 5, 5, 0.55) 85%,
-    rgba(5, 5, 5, 0.92) 100%
-  );
+  background: radial-gradient(circle at 50% 45%,
+      transparent 35%,
+      rgba(5, 5, 5, 0.55) 85%,
+      rgba(5, 5, 5, 0.92) 100%);
 }

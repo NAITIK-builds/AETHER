@@ -56,7 +56,7 @@ function WebGLFallback() {
   );
 }
 
-export default function ParticleScene() {
+export default function ParticleScene({ ready = true }: { ready?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -141,7 +141,7 @@ export default function ParticleScene() {
       className="pointer-events-none fixed inset-0 z-0 bg-[#050505]"
     >
       <Canvas
-        camera={{ position: [0, 0, 4.15], fov: 42, near: 0.1, far: 40 }}
+        camera={{ position: [0, 0.05, 4.55], fov: 42, near: 0.1, far: 40 }}
         dpr={[1, 1.75]}
         gl={{
           antialias: false,
@@ -162,6 +162,7 @@ export default function ParticleScene() {
           scrollProgressRef={scrollProgressRef}
           pointerNdcRef={pointerNdcRef}
           reducedMotion={reducedMotion}
+          ready={ready}
         />
       </Canvas>
       <div className="vignette-overlay pointer-events-none absolute inset-0" />

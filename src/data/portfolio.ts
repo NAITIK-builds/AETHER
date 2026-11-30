@@ -26,7 +26,7 @@ export const PORTFOLIO_COPY = {
   name: "NAITIK VISHWAKARMA",
   role: "Developer & Creative Technologist",
   tagline: "Building digital experiences through code and creativity.",
-  portfolioLabel: "PERSONAL PORTFOLIO — 2026",
+  portfolioLabel: "PERSONAL PORTFOLIO",
   heroStatement:
     "Developer passionate about creating interactive digital experiences, building useful products, and solving real-world problems through technology.",
   heroCta: "CONTACT ME",

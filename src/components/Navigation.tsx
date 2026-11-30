@@ -1,12 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { NAV_ITEMS } from "@/data/portfolio";
 
-export default function Navigation() {
+interface NavigationProps {
+  ready?: boolean;
+}
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+export default function Navigation({ ready = true }: NavigationProps) {
   const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    restDelta: 0.0005,
+  });
 
   useEffect(() => {
     const sectionIds = NAV_ITEMS.map((item) => item.id);
@@ -42,40 +55,93 @@ export default function Navigation() {
 
   return (
     <>
-      {/* Desktop minimal floating pill navigation */}
+      {/* Desktop minimal vertical left-rail navigation */}
       <motion.nav
         aria-label="Primary navigation"
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed left-1/2 top-6 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-[#555555]/50 bg-[#050505]/90 px-3 py-1.5 md:flex"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.5, delay: 0.25, ease: EASE }}
+        className="fixed left-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-start md:flex lg:left-12 xl:left-14"
       >
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeId === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleNavigate(item.href)}
-              className={`relative rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-300 ${
-                isActive ? "text-[#050505]" : "text-[#999999] hover:text-white"
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="nav-active-pill"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                  className="absolute inset-0 -z-10 rounded-full bg-white"
+        <motion.div
+          initial={{ opacity: 0, x: -10 }}
+          animate={ready ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
+          transition={{ duration: 0.6, delay: 0.28, ease: EASE }}
+          className="mb-3 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.26em] text-[#555555]"
+        >
+          <span className="h-1 w-1 rounded-full bg-[#555555]" />
+          <span>INDEX</span>
+        </motion.div>
+
+        <div className="relative flex flex-col gap-1 border-l border-[#555555]/30 pl-4">
+          {/* GPU-smoothed vertical scroll-progress hairline */}
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[1px] top-0 h-full w-[1px] origin-top rounded-full bg-white/50 will-change-transform"
+            style={{ scaleY: smoothProgress }}
+          />
+          {NAV_ITEMS.map((item, idx) => {
+            const isActive = activeId === item.id;
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                initial={{ opacity: 0, x: -14 }}
+                animate={ready ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.32 + idx * 0.055,
+                  ease: EASE,
+                }}
+                onClick={() => handleNavigate(item.href)}
+                className="group relative flex items-center gap-2.5 rounded-sm py-1.5 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-rail"
+                    transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                    className="absolute -left-[17.5px] top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-white"
+                  />
+                )}
+
+                <span
+                  className={`font-mono text-[10px] transition-colors duration-300 ${isActive
+                    ? "text-white"
+                    : "text-[#555555] group-hover:text-[#999999]"
+                    }`}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+
+                <span
+                  aria-hidden="true"
+                  className={`h-px transition-all duration-300 ${isActive
+                    ? "w-3 bg-white"
+                    : "w-0 bg-[#999999] group-hover:w-2.5"
+                    }`}
                 />
-              )}
-              {item.label}
-            </button>
-          );
-        })}
+
+                <span
+                  className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-300 ${isActive
+                    ? "text-white"
+                    : "text-[#888888] group-hover:text-white"
+                    }`}
+                >
+                  {item.label}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </motion.nav>
 
       {/* Mobile floating menu trigger */}
-      <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 md:hidden">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.6, delay: 0.45, ease: EASE }}
+        className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 md:hidden"
+      >
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -84,13 +150,12 @@ export default function Navigation() {
           className="flex items-center gap-2.5 rounded-full border border-[#555555] bg-[#050505]/95 px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-              mobileOpen ? "bg-[#999999]" : "bg-white"
-            }`}
+            className={`h-1.5 w-1.5 rounded-full transition-colors ${mobileOpen ? "bg-[#999999]" : "bg-white"
+              }`}
           />
           {mobileOpen ? "CLOSE" : "MENU"}
         </button>
-      </div>
+      </motion.div>
 
       {/* Mobile full-screen monochrome navigation overlay */}
       <AnimatePresence>
@@ -125,9 +190,8 @@ export default function Navigation() {
                     className="group flex items-baseline justify-between border-b border-white/10 py-3 text-left"
                   >
                     <span
-                      className={`text-3xl font-light tracking-tight transition-colors ${
-                        isActive ? "text-white" : "text-[#999999] group-hover:text-white"
-                      }`}
+                      className={`text-3xl font-light tracking-tight transition-colors ${isActive ? "text-white" : "text-[#999999] group-hover:text-white"
+                        }`}
                     >
                       {item.label}
                     </span>
@@ -140,7 +204,7 @@ export default function Navigation() {
             </nav>
 
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#555555]">
-              NAITIK VISHWAKARMA — 2026
+              NAITIK VISHWAKARMA
             </p>
           </motion.div>
         )}

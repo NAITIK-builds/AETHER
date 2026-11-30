@@ -10,6 +10,7 @@ interface ParticlePortraitProps {
   scrollProgressRef: React.MutableRefObject<number>;
   pointerNdcRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
   reducedMotion: boolean;
+  ready: boolean;
 }
 
 const VERTEX_SHADER = /* glsl */ `
@@ -46,8 +47,8 @@ const VERTEX_SHADER = /* glsl */ `
     vShade = clamp(aShade + proximity * 0.25, 0.12, 1.0);
     vAlpha = aAlpha * uOpacityScale * shimmer * (1.0 + proximity * 0.22);
 
-    float pointSize = aSize * (1.0 + proximity * 0.45) * uPixelRatio * (18.5 / distToCam);
-    gl_PointSize = clamp(pointSize, 1.1, 11.0);
+    float pointSize = aSize * (1.0 + proximity * 0.45) * uPixelRatio * (13.0 / distToCam);
+    gl_PointSize = clamp(pointSize, 1.0, 7.5);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -62,12 +63,12 @@ const FRAGMENT_SHADER = /* glsl */ `
     float dist = length(uv);
     if (dist > 0.5) discard;
 
-    // Crisp core + restrained soft radial halo
-    float core = smoothstep(0.5, 0.08, dist);
-    float glow = exp(-dist * dist * 11.0) * 0.55;
-    float alpha = clamp((core * 0.85 + glow) * vAlpha, 0.0, 1.0);
+    // Crisp core + restrained soft radial halo without additive blowout
+    float core = smoothstep(0.5, 0.12, dist);
+    float glow = exp(-dist * dist * 12.0) * 0.38;
+    float alpha = clamp((core * 0.72 + glow) * vAlpha, 0.0, 0.95);
 
-    vec3 color = vec3(vShade + vProximity * 0.12);
+    vec3 color = vec3(clamp(vShade + vProximity * 0.15, 0.1, 1.0));
     gl_FragColor = vec4(color, alpha);
   }
 `;
@@ -82,15 +83,24 @@ export default function ParticlePortrait({
   scrollProgressRef,
   pointerNdcRef,
   reducedMotion,
+  ready,
 }: ParticlePortraitProps) {
   const pointsRef = useRef<THREE.Points>(null);
   const { camera, size } = useThree();
 
   const data = useMemo(() => generatePortfolioParticles(count), [count]);
 
-  // Live simulation arrays for damped spring restoration & repulsion
+  // Live simulation arrays: start softly dispersed and converge on ready
   const simState = useMemo(() => {
-    const current = new Float32Array(data.heroPositions);
+    const current = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const rnd = data.randoms[i];
+      const spread = 1.6 + rnd * 1.4;
+      current[i3] = data.heroPositions[i3] * spread;
+      current[i3 + 1] = data.heroPositions[i3 + 1] * spread;
+      current[i3 + 2] = data.heroPositions[i3 + 2] * spread + (rnd - 0.5) * 1.6;
+    }
     const velocity = new Float32Array(count * 3);
     return { current, velocity };
   }, [data, count]);
@@ -248,7 +258,7 @@ export default function ParticlePortrait({
     const repelRadiusSq = repelRadius * repelRadius;
     const cursorOn = ptr.active && !reducedMotion;
 
-    const springK = reducedMotion ? 20 : 12.5;
+    const springK = reducedMotion ? 20 : ready ? 11.5 : 1.5;
     const damping = Math.pow(0.84, dt * 60);
     const waveAmp = reducedMotion ? 0 : 0.011;
 
@@ -334,7 +344,7 @@ export default function ParticlePortrait({
         uniforms={uniforms}
         transparent
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={THREE.NormalBlending}
       />
     </points>
   );

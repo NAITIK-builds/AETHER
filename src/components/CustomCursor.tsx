@@ -53,8 +53,8 @@ export default function CustomCursor() {
     };
 
     const tick = () => {
-      ringPos.x += (pos.x - ringPos.x) * 0.16;
-      ringPos.y += (pos.y - ringPos.y) * 0.16;
+      ringPos.x += (pos.x - ringPos.x) * 0.24;
+      ringPos.y += (pos.y - ringPos.y) * 0.24;
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
