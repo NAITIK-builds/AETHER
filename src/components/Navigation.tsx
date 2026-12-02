@@ -127,11 +127,17 @@ export default function Navigation({
                       }
                     : { opacity: 1, x: 0, rotate: 0 }
                 }
-                transition={{
-                  duration: isBotPoking ? 0.2 : 0.55,
-                  delay: isBotPoking ? 0 : 0.32 + idx * 0.055,
-                  ease: EASE,
-                }}
+                transition={
+                  isBotPoking
+                    ? { type: "spring", stiffness: 160, damping: 18 }
+                    : botBeat === "bored_juggle" || botBeat === "bored_dizzy"
+                    ? { type: "spring", stiffness: 100, damping: 16 }
+                    : {
+                        duration: 0.55,
+                        delay: ready ? 0 : 0.32 + idx * 0.055,
+                        ease: EASE,
+                      }
+                }
                 onClick={() => handleNavigate(item.href)}
                 className="group relative flex items-center gap-2.5 rounded-sm py-1.5 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
               >

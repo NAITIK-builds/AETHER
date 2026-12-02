@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { MotionConfig } from "framer-motion";
 import CustomCursor from "./CustomCursor";
 import PagePreloader from "./PagePreloader";
 import Navigation from "./Navigation";
@@ -287,7 +288,8 @@ export default function PortfolioExperience() {
       : "bg-[#050505]/60";
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#050505] text-white">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen w-full overflow-x-clip bg-[#050505] text-white">
       <SmoothScroll />
       <PagePreloader onReady={() => setHeroReady(true)} />
       <CustomCursor />
@@ -315,5 +317,6 @@ export default function PortfolioExperience() {
         </div>
       </main>
     </div>
+    </MotionConfig>
   );
 }

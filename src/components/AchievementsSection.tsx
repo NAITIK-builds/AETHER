@@ -1,48 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 import { ACHIEVEMENTS, type BotBeat } from "@/data/portfolio";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface AchievementsSectionProps {
   botBeat?: BotBeat;
 }
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function AchievementsSection({
   botBeat = null,
 }: AchievementsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from("[data-achievement-row]", {
-        y: 22,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 75%",
-          once: true,
-        },
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
       id="achievements"
-      ref={sectionRef}
       className="relative z-10 mx-auto max-w-6xl px-6 py-28 sm:px-10 sm:py-36 lg:px-14"
     >
       <div className="mb-14 flex items-center gap-4 border-b border-[#555555]/40 pb-4">
@@ -60,7 +32,7 @@ export default function AchievementsSection({
       </h2>
 
       <div className="relative border-l border-[#555555]/50 pl-6 sm:pl-10">
-        {ACHIEVEMENTS.map((item) => {
+        {ACHIEVEMENTS.map((item, idx) => {
           const isBotTarget =
             (botBeat === "ach_leet" && item.index === "01") ||
             (botBeat === "ach_ieee" && item.index === "02") ||
@@ -69,9 +41,12 @@ export default function AchievementsSection({
               (item.index === "04" || item.index === "05"));
 
           return (
-            <div
+            <motion.div
               key={item.index}
-              data-achievement-row
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.65, delay: idx * 0.06, ease: EASE }}
               className="group relative border-b border-[#555555]/30 py-7 last:border-b-0 sm:py-9"
             >
               {/* Timeline node dot */}
@@ -121,7 +96,7 @@ export default function AchievementsSection({
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

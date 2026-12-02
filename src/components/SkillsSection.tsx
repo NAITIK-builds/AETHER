@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { SKILL_GROUPS, type BotBeat } from "@/data/portfolio";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface SkillsSectionProps {
   botBeat?: BotBeat;
@@ -18,33 +15,11 @@ const BEAT_CATEGORY_MAP: Partial<Record<Exclude<BotBeat, null>, string[]>> = {
   skills_other: ["Other"],
 };
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function SkillsSection({ botBeat = null }: SkillsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [botScanSkill, setBotScanSkill] = useState<string | null>(null);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from("[data-skill-row]", {
-        y: 24,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 75%",
-          once: true,
-        },
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
 
   useEffect(() => {
     const activeCats = botBeat ? BEAT_CATEGORY_MAP[botBeat] : undefined;
@@ -71,7 +46,6 @@ export default function SkillsSection({ botBeat = null }: SkillsSectionProps) {
   return (
     <section
       id="skills"
-      ref={sectionRef}
       className="relative z-10 mx-auto max-w-6xl px-6 py-28 sm:px-10 sm:py-36 lg:px-14"
     >
       <div className="mb-14 flex items-center gap-4 border-b border-[#555555]/40 pb-4">
@@ -95,12 +69,15 @@ export default function SkillsSection({ botBeat = null }: SkillsSectionProps) {
       </div>
 
       <div className="divide-y divide-[#555555]/40 border-y border-[#555555]/40">
-        {SKILL_GROUPS.map((group) => {
+        {SKILL_GROUPS.map((group, idx) => {
           const isCatFocused = activeCats?.includes(group.category) ?? false;
           return (
-            <div
+            <motion.div
               key={group.category}
-              data-skill-row
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.65, delay: idx * 0.06, ease: EASE }}
               className="grid grid-cols-1 gap-5 py-7 transition-colors duration-300 md:grid-cols-12 md:items-baseline md:py-9"
             >
               <div className="flex items-baseline gap-4 md:col-span-4">
@@ -152,7 +129,7 @@ export default function SkillsSection({ botBeat = null }: SkillsSectionProps) {
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

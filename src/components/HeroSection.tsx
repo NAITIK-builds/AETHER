@@ -23,34 +23,34 @@ export default function HeroSection({
     }
   };
 
-  // Real cause-and-effect UI reactions to what the Bot is physically doing
+  // Smooth, symmetric mirror-loop poses (zero seam jumps!)
   const identityPose =
     botBeat === "wander_name"
-      ? { rotate: [0, 3, -2, 2, 0], x: [0, 14, 10, 14, 10], y: 4, opacity: 1 }
+      ? { rotate: [-1.5, 2.5], x: [6, 16], y: [2, 6], opacity: 1 }
       : botBeat === "bored_juggle"
-      ? { rotate: [-4, 5, -4], x: [0, 18, -8, 18], y: [0, -8, 6, -8], opacity: 1 }
+      ? { rotate: [-4, 4.5], x: [-6, 16], y: [-8, 6], opacity: 1 }
       : botBeat === "bored_dizzy"
-      ? { rotate: [0, -3, 3, -3, 0], x: 0, y: 0, opacity: 1 }
+      ? { rotate: [-3, 3], x: [-4, 4], y: 0, opacity: 1 }
       : botBeat === "bored_nap"
       ? { rotate: -1.5, x: 0, y: 6, opacity: 0.72 }
       : { rotate: 0, x: 0, y: 0, opacity: 1 };
 
   const labelPose =
     botBeat === "bored_juggle"
-      ? { rotate: [4, -6, 4], x: [-16, 8, -16], y: [6, -10, 6], opacity: 1 }
+      ? { rotate: [4.5, -5], x: [-16, 6], y: [6, -8], opacity: 1 }
       : botBeat === "bored_dizzy"
-      ? { rotate: [0, 4, -4, 4, 0], x: 0, y: 0, opacity: 1 }
+      ? { rotate: [3.5, -3.5], x: [4, -4], y: 0, opacity: 1 }
       : botBeat === "bored_nap"
       ? { rotate: 1, x: 0, y: 6, opacity: 0.72 }
       : { rotate: 0, x: 0, y: 0, opacity: 1 };
 
   const statementPose =
     botBeat === "bump_statement"
-      ? { rotate: [0, -5, -3.5, -5, -4], x: [-24, -18, -24], y: -6, opacity: 1 }
+      ? { rotate: [-5, -2.5], x: [-24, -14], y: [-7, -2], opacity: 1 }
       : botBeat === "bored_juggle"
-      ? { rotate: [-5, 4, -5], x: [-20, 4, -20], y: [10, -10, 10], opacity: 1 }
+      ? { rotate: [-4.5, 4], x: [-18, 4], y: [8, -8], opacity: 1 }
       : botBeat === "bored_dizzy"
-      ? { rotate: [0, -2.5, 2.5, 0], x: 0, y: 0, opacity: 1 }
+      ? { rotate: [-2.5, 2.5], x: 0, y: [-3, 3], opacity: 1 }
       : botBeat === "bored_nap"
       ? { rotate: 1, x: 0, y: 8, opacity: 0.7 }
       : { rotate: 0, x: 0, y: 0, opacity: 1 };
@@ -72,10 +72,15 @@ export default function HeroSection({
           animate={ready ? identityPose : { opacity: 1 }}
           transition={
             isLoopingPose
-              ? { repeat: Infinity, duration: 2.9, ease: "easeInOut" }
-              : { type: "spring", stiffness: 130, damping: 18 }
+              ? {
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                  duration: 2.2,
+                  ease: "easeInOut",
+                }
+              : { type: "spring", stiffness: 120, damping: 18 }
           }
-          className="max-w-sm space-y-2.5"
+          className="max-w-sm space-y-2.5 will-change-transform"
         >
           <div className="space-y-1">
             <div className="overflow-hidden">
@@ -130,10 +135,15 @@ export default function HeroSection({
           animate={ready ? labelPose : { opacity: 1 }}
           transition={
             botBeat === "bored_juggle" || botBeat === "bored_dizzy"
-              ? { repeat: Infinity, duration: 3.0, ease: "easeInOut" }
-              : { type: "spring", stiffness: 130, damping: 18 }
+              ? {
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                  duration: 2.4,
+                  ease: "easeInOut",
+                }
+              : { type: "spring", stiffness: 120, damping: 18 }
           }
-          className="flex items-center gap-3 self-start sm:text-right"
+          className="flex items-center gap-3 self-start will-change-transform sm:text-right"
         >
           <motion.span
             initial={{ scaleX: 0 }}
@@ -163,10 +173,15 @@ export default function HeroSection({
           animate={ready ? statementPose : { opacity: 1 }}
           transition={
             isLoopingPose
-              ? { repeat: Infinity, duration: 2.8, ease: "easeInOut" }
-              : { type: "spring", stiffness: 130, damping: 18 }
+              ? {
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                  duration: 2.3,
+                  ease: "easeInOut",
+                }
+              : { type: "spring", stiffness: 120, damping: 18 }
           }
-          className="w-full max-w-[280px] sm:max-w-[310px] lg:mr-4"
+          className="w-full max-w-[280px] will-change-transform sm:max-w-[310px] lg:mr-4"
         >
           <div className="mb-3.5 flex items-center gap-3">
             <motion.span
@@ -221,22 +236,35 @@ export default function HeroSection({
               ? { y: 18, opacity: 0 }
               : botBeat === "contact"
               ? {
-                  y: [0, -6, 0, -4, 0],
-                  rotate: [0, -3, 3, -2, 2, 0],
+                  y: [-5, 1],
+                  rotate: [-2.5, 2.5],
                   x: 0,
                   opacity: 1,
                 }
               : botBeat === "bored_juggle"
-              ? { x: [0, 26, -4, 26], y: [0, -14, 2, -14], rotate: [-6, 8, -6], opacity: 1 }
+              ? { x: [-4, 24], y: [-12, 2], rotate: [-5, 6], opacity: 1 }
               : botBeat === "bored_nap"
               ? { x: 0, y: 4, rotate: -2, opacity: 0.75 }
               : { y: 0, x: 0, rotate: 0, opacity: 1 }
           }
           transition={
-            botBeat === "contact" || botBeat === "bored_juggle"
-              ? { repeat: Infinity, duration: 2.4, ease: "easeInOut" }
-              : { type: "spring", stiffness: 130, damping: 18 }
+            botBeat === "contact"
+              ? {
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                  duration: 1.35,
+                  ease: "easeInOut",
+                }
+              : botBeat === "bored_juggle"
+              ? {
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                  duration: 2.2,
+                  ease: "easeInOut",
+                }
+              : { type: "spring", stiffness: 120, damping: 18 }
           }
+          className="will-change-transform"
         >
           <MagneticButton
             onClick={() => scrollToSection("contact")}
@@ -261,19 +289,31 @@ export default function HeroSection({
               !ready
                 ? { y: "110%", opacity: 0 }
                 : botBeat === "scroll"
-                ? { y: [0, 4, -2, 4, 0], x: 0, rotate: 0, opacity: 1 }
+                ? { y: [-3, 5], x: 0, rotate: 0, opacity: 1 }
                 : botBeat === "bored_juggle"
-                ? { x: [-22, 4, -22], y: [-12, 4, -12], rotate: [7, -6, 7], opacity: 1 }
+                ? { x: [-22, 4], y: [-10, 4], rotate: [6, -5], opacity: 1 }
                 : botBeat === "bored_nap"
                 ? { x: 0, y: 4, rotate: 2, opacity: 0.72 }
                 : { y: "0%", x: 0, rotate: 0, opacity: 1 }
             }
             transition={
-              botBeat === "scroll" || botBeat === "bored_juggle"
-                ? { repeat: Infinity, duration: 2.2, ease: "easeInOut" }
-                : { type: "spring", stiffness: 130, damping: 18 }
+              botBeat === "scroll"
+                ? {
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                    duration: 1.2,
+                    ease: "easeInOut",
+                  }
+                : botBeat === "bored_juggle"
+                ? {
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                    duration: 2.1,
+                    ease: "easeInOut",
+                  }
+                : { type: "spring", stiffness: 120, damping: 18 }
             }
-            className={`group flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 hover:text-white sm:text-[11px] ${
+            className={`group flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 hover:text-white will-change-transform sm:text-[11px] ${
               botBeat === "scroll" ? "text-white" : "text-[#999999]"
             }`}
           >

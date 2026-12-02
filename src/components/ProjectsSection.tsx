@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { PROJECTS, type BotBeat } from "@/data/portfolio";
 import MagneticButton from "./MagneticButton";
 import ProjectPreview from "./ProjectPreview";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ProjectsSectionProps {
   botBeat?: BotBeat;
@@ -19,34 +16,12 @@ const BEAT_PROJECT_MAP: Partial<Record<Exclude<BotBeat, null>, string>> = {
   proj_civitas: "civitas",
 };
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function ProjectsSection({
   botBeat = null,
 }: ProjectsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from("[data-project-card]", {
-        y: 36,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.14,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 75%",
-          once: true,
-        },
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
 
   const botTargetId = botBeat ? BEAT_PROJECT_MAP[botBeat] ?? null : null;
 
@@ -60,7 +35,6 @@ export default function ProjectsSection({
   return (
     <section
       id="projects"
-      ref={sectionRef}
       className="relative z-10 mx-auto max-w-6xl px-6 py-28 sm:px-10 sm:py-36 lg:px-14"
     >
       <div className="mb-14 flex items-center gap-4 border-b border-[#555555]/40 pb-4">
@@ -115,15 +89,18 @@ export default function ProjectsSection({
 
       {/* Editorial Project Showcase */}
       <div className="space-y-20 sm:space-y-28">
-        {PROJECTS.map((project) => {
+        {PROJECTS.map((project, idx) => {
           const isBotReading = botTargetId === project.id;
           const isHovered = hoveredId === project.id || isBotReading;
           return (
-            <article
+            <motion.article
               key={project.id}
               id={`project-${project.id}`}
-              data-project-card
               data-cursor="project"
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.75, delay: idx * 0.06, ease: EASE }}
               onMouseEnter={() => setHoveredId(project.id)}
               onMouseLeave={() => setHoveredId(null)}
               className={`group relative grid grid-cols-1 gap-8 border-t pt-10 transition-colors duration-500 hover:border-white/60 lg:grid-cols-12 lg:gap-12 lg:pt-12 ${
@@ -224,7 +201,7 @@ export default function ProjectsSection({
                   botAutoPlay={isBotReading}
                 />
               </div>
-            </article>
+            </motion.article>
           );
         })}
       </div>

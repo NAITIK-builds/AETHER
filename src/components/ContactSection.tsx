@@ -1,44 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { PORTFOLIO_COPY, type BotBeat } from "@/data/portfolio";
 import MagneticButton from "./MagneticButton";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ContactSectionProps {
   botBeat?: BotBeat;
 }
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function ContactSection({ botBeat = null }: ContactSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from("[data-contact-reveal]", {
-        y: 30,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 75%",
-          once: true,
-        },
-      });
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -84,7 +58,6 @@ export default function ContactSection({ botBeat = null }: ContactSectionProps) 
   return (
     <footer
       id="contact"
-      ref={sectionRef}
       className="relative z-10 mx-auto max-w-6xl px-6 pb-28 pt-28 sm:px-10 sm:pb-20 sm:pt-36 lg:px-14"
     >
       <div className="mb-14 flex items-center gap-4 border-b border-[#555555]/40 pb-4">
@@ -98,37 +71,46 @@ export default function ContactSection({ botBeat = null }: ContactSectionProps) 
       </div>
 
       <div className="space-y-14">
-        <div className="space-y-5">
-          <h2
-            data-contact-reveal
-            className="max-w-4xl text-4xl font-semibold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl"
-          >
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.75, ease: EASE }}
+          className="space-y-5"
+        >
+          <h2 className="max-w-4xl text-4xl font-semibold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
             {PORTFOLIO_COPY.contact.heading}
           </h2>
-          <p
-            data-contact-reveal
-            className="max-w-xl text-sm leading-relaxed text-[#999999] sm:text-base"
-          >
+          <p className="max-w-xl text-sm leading-relaxed text-[#999999] sm:text-base">
             Available for software development roles, interactive web products,
             and creative engineering collaborations.
           </p>
-        </div>
+        </motion.div>
 
-        <div
-          data-contact-reveal
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: EASE }}
           className="flex flex-wrap items-center gap-4"
         >
           <motion.div
             animate={
               botBeat === "contact_build"
-                ? { y: [0, -5, 0, -4, 0], rotate: [0, -3, 3, -2, 2, 0] }
+                ? { y: [-5, 1], rotate: [-2.5, 2.5] }
                 : { y: 0, rotate: 0 }
             }
             transition={
               botBeat === "contact_build"
-                ? { repeat: Infinity, duration: 2.2, ease: "easeInOut" }
-                : { type: "spring", stiffness: 150, damping: 18 }
+                ? {
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                    duration: 1.5,
+                    ease: "easeInOut",
+                  }
+                : { type: "spring", stiffness: 130, damping: 18 }
             }
+            className="will-change-transform"
           >
             <MagneticButton
               href={`mailto:${PORTFOLIO_COPY.contact.email}`}
@@ -152,10 +134,13 @@ export default function ContactSection({ botBeat = null }: ContactSectionProps) 
             />
             <span>{copied ? "COPIED TO CLIPBOARD" : "COPY EMAIL"}</span>
           </MagneticButton>
-        </div>
+        </motion.div>
 
-        <div
-          data-contact-reveal
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.75, delay: 0.14, ease: EASE }}
           className="grid grid-cols-1 gap-8 border-t border-[#555555]/40 pt-10 sm:grid-cols-3"
         >
           {channels.map((ch) => {
@@ -190,7 +175,7 @@ export default function ContactSection({ botBeat = null }: ContactSectionProps) 
               </a>
             );
           })}
-        </div>
+        </motion.div>
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-8 font-mono text-[10px] uppercase tracking-[0.2em] text-[#777777] sm:flex-row sm:items-center">
           <span>NAITIK VISHWAKARMA — PERSONAL PORTFOLIO</span>
