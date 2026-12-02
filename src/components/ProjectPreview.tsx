@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/data/portfolio";
 
 interface ProjectPreviewProps {
   variant: ProjectItem["previewVariant"];
   liveUrl: string;
   isHovered: boolean;
+  botAutoPlay?: boolean;
 }
 
 const BLOOD_GROUPS = ["O-", "O+", "A+", "B+", "AB-"] as const;
@@ -34,6 +35,7 @@ export default function ProjectPreview({
   variant,
   liveUrl,
   isHovered,
+  botAutoPlay = false,
 }: ProjectPreviewProps) {
   const [paprTab, setPaprTab] = useState<"split" | "preview" | "ai">("split");
   const [paprSnippetIdx, setPaprSnippetIdx] = useState(0);
@@ -45,6 +47,47 @@ export default function ProjectPreview({
   const [civitasStep, setCivitasStep] = useState<"capture" | "geo" | "verify">(
     "verify"
   );
+
+  // Bot playfully explores inside the active project's interactive preview
+  useEffect(() => {
+    if (!botAutoPlay) return;
+    if (variant === "papr") {
+      const tabs: ("split" | "preview" | "ai")[] = ["split", "preview", "ai"];
+      let step = 0;
+      const id = setInterval(() => {
+        step += 1;
+        setPaprTab(tabs[step % tabs.length]);
+        if (step % 3 === 0) {
+          setPaprSnippetIdx((prev) => (prev + 1) % PAPR_SNIPPETS.length);
+        }
+      }, 1450);
+      return () => clearInterval(id);
+    }
+    if (variant === "arterysync") {
+      let step = 0;
+      const id = setInterval(() => {
+        step += 1;
+        setBloodGroup(BLOOD_GROUPS[step % BLOOD_GROUPS.length]);
+        if (step % 2 === 0) {
+          setRadiusKm((prev) => (prev === 5 ? 15 : 5));
+        }
+      }, 1300);
+      return () => clearInterval(id);
+    }
+    if (variant === "civitas") {
+      const steps: ("capture" | "geo" | "verify")[] = [
+        "capture",
+        "geo",
+        "verify",
+      ];
+      let step = 0;
+      const id = setInterval(() => {
+        step += 1;
+        setCivitasStep(steps[step % steps.length]);
+      }, 1400);
+      return () => clearInterval(id);
+    }
+  }, [botAutoPlay, variant]);
 
   const domain = liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 

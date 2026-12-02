@@ -3,20 +3,63 @@
 import { motion } from "framer-motion";
 import { PORTFOLIO_COPY } from "@/data/portfolio";
 import MagneticButton from "./MagneticButton";
+import type { BotBeat } from "@/lib/particleSculptor";
 
 interface HeroSectionProps {
   ready?: boolean;
+  botBeat?: BotBeat;
 }
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export default function HeroSection({ ready = true }: HeroSectionProps) {
+export default function HeroSection({
+  ready = true,
+  botBeat = null,
+}: HeroSectionProps) {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
   };
+
+  // Real cause-and-effect UI reactions to what the Bot is physically doing
+  const identityPose =
+    botBeat === "wander_name"
+      ? { rotate: [0, 3, -2, 2, 0], x: [0, 14, 10, 14, 10], y: 4, opacity: 1 }
+      : botBeat === "bored_juggle"
+      ? { rotate: [-4, 5, -4], x: [0, 18, -8, 18], y: [0, -8, 6, -8], opacity: 1 }
+      : botBeat === "bored_dizzy"
+      ? { rotate: [0, -3, 3, -3, 0], x: 0, y: 0, opacity: 1 }
+      : botBeat === "bored_nap"
+      ? { rotate: -1.5, x: 0, y: 6, opacity: 0.72 }
+      : { rotate: 0, x: 0, y: 0, opacity: 1 };
+
+  const labelPose =
+    botBeat === "bored_juggle"
+      ? { rotate: [4, -6, 4], x: [-16, 8, -16], y: [6, -10, 6], opacity: 1 }
+      : botBeat === "bored_dizzy"
+      ? { rotate: [0, 4, -4, 4, 0], x: 0, y: 0, opacity: 1 }
+      : botBeat === "bored_nap"
+      ? { rotate: 1, x: 0, y: 6, opacity: 0.72 }
+      : { rotate: 0, x: 0, y: 0, opacity: 1 };
+
+  const statementPose =
+    botBeat === "bump_statement"
+      ? { rotate: [0, -5, -3.5, -5, -4], x: [-24, -18, -24], y: -6, opacity: 1 }
+      : botBeat === "bored_juggle"
+      ? { rotate: [-5, 4, -5], x: [-20, 4, -20], y: [10, -10, 10], opacity: 1 }
+      : botBeat === "bored_dizzy"
+      ? { rotate: [0, -2.5, 2.5, 0], x: 0, y: 0, opacity: 1 }
+      : botBeat === "bored_nap"
+      ? { rotate: 1, x: 0, y: 8, opacity: 0.7 }
+      : { rotate: 0, x: 0, y: 0, opacity: 1 };
+
+  const isLoopingPose =
+    botBeat === "bored_juggle" ||
+    botBeat === "bored_dizzy" ||
+    botBeat === "wander_name" ||
+    botBeat === "bump_statement";
 
   return (
     <section
@@ -25,12 +68,22 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
     >
       {/* Top Row: Editorial Identity (Left) + Portfolio Label (Right) */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div className="max-w-sm space-y-2.5">
+        <motion.div
+          animate={ready ? identityPose : { opacity: 1 }}
+          transition={
+            isLoopingPose
+              ? { repeat: Infinity, duration: 2.9, ease: "easeInOut" }
+              : { type: "spring", stiffness: 130, damping: 18 }
+          }
+          className="max-w-sm space-y-2.5"
+        >
           <div className="space-y-1">
             <div className="overflow-hidden">
               <motion.h1
                 initial={{ y: "110%", opacity: 0 }}
-                animate={ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                animate={
+                  ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }
+                }
                 transition={{ duration: 0.75, delay: 0.08, ease: EASE }}
                 className="text-base font-semibold tracking-[0.2em] text-white sm:text-lg"
               >
@@ -40,7 +93,9 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
             <div className="overflow-hidden">
               <motion.p
                 initial={{ y: "110%", opacity: 0 }}
-                animate={ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+                animate={
+                  ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }
+                }
                 transition={{ duration: 0.7, delay: 0.16, ease: EASE }}
                 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#B3B3B3] sm:text-xs"
               >
@@ -60,16 +115,26 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
           <div className="overflow-hidden">
             <motion.p
               initial={{ y: "100%", opacity: 0 }}
-              animate={ready ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+              animate={
+                ready ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }
+              }
               transition={{ duration: 0.7, delay: 0.28, ease: EASE }}
               className="max-w-[260px] text-xs leading-relaxed text-[#888888]"
             >
               {PORTFOLIO_COPY.tagline}
             </motion.p>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="flex items-center gap-3 self-start sm:text-right">
+        <motion.div
+          animate={ready ? labelPose : { opacity: 1 }}
+          transition={
+            botBeat === "bored_juggle" || botBeat === "bored_dizzy"
+              ? { repeat: Infinity, duration: 3.0, ease: "easeInOut" }
+              : { type: "spring", stiffness: 130, damping: 18 }
+          }
+          className="flex items-center gap-3 self-start sm:text-right"
+        >
           <motion.span
             initial={{ scaleX: 0 }}
             animate={ready ? { scaleX: 1 } : { scaleX: 0 }}
@@ -80,25 +145,36 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
           <div className="overflow-hidden">
             <motion.span
               initial={{ y: "110%", opacity: 0 }}
-              animate={ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
+              animate={
+                ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }
+              }
               transition={{ duration: 0.7, delay: 0.24, ease: EASE }}
               className="inline-block font-mono text-[10px] uppercase tracking-[0.24em] text-[#999999] sm:text-[11px]"
             >
               {PORTFOLIO_COPY.portfolioLabel}
             </motion.span>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Middle Row: Right-middle architectural monochrome statement */}
       <div className="my-auto flex w-full items-center justify-end py-12">
-        <div className="w-full max-w-[280px] sm:max-w-[310px] lg:mr-4">
-          {/* Top indicator + drawing hairline */}
+        <motion.div
+          animate={ready ? statementPose : { opacity: 1 }}
+          transition={
+            isLoopingPose
+              ? { repeat: Infinity, duration: 2.8, ease: "easeInOut" }
+              : { type: "spring", stiffness: 130, damping: 18 }
+          }
+          className="w-full max-w-[280px] sm:max-w-[310px] lg:mr-4"
+        >
           <div className="mb-3.5 flex items-center gap-3">
             <motion.span
               aria-hidden="true"
               initial={{ scale: 0, opacity: 0 }}
-              animate={ready ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+              animate={
+                ready ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }
+              }
               transition={{ duration: 0.5, delay: 0.36, ease: EASE }}
               className="relative flex h-2 w-2 shrink-0 items-center justify-center rounded-full bg-white"
             >
@@ -113,7 +189,6 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
             />
           </div>
 
-          {/* Two-tone editorial statement reveal */}
           <div className="overflow-hidden border-l border-white/15 pl-4">
             <motion.p
               initial={{ y: 24, opacity: 0 }}
@@ -134,20 +209,41 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
               through technology.
             </motion.p>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Bottom Row: Minimal Pill CTA (Left) + Scroll Cue (Right) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <motion.div
           initial={{ y: 18, opacity: 0 }}
-          animate={ready ? { y: 0, opacity: 1 } : { y: 18, opacity: 0 }}
-          transition={{ duration: 0.75, delay: 0.54, ease: EASE }}
+          animate={
+            !ready
+              ? { y: 18, opacity: 0 }
+              : botBeat === "contact"
+              ? {
+                  y: [0, -6, 0, -4, 0],
+                  rotate: [0, -3, 3, -2, 2, 0],
+                  x: 0,
+                  opacity: 1,
+                }
+              : botBeat === "bored_juggle"
+              ? { x: [0, 26, -4, 26], y: [0, -14, 2, -14], rotate: [-6, 8, -6], opacity: 1 }
+              : botBeat === "bored_nap"
+              ? { x: 0, y: 4, rotate: -2, opacity: 0.75 }
+              : { y: 0, x: 0, rotate: 0, opacity: 1 }
+          }
+          transition={
+            botBeat === "contact" || botBeat === "bored_juggle"
+              ? { repeat: Infinity, duration: 2.4, ease: "easeInOut" }
+              : { type: "spring", stiffness: 130, damping: 18 }
+          }
         >
           <MagneticButton
             onClick={() => scrollToSection("contact")}
             ariaLabel="Contact Naitik Vishwakarma"
-            className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-[#555555] bg-[#050505]/70 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.22em] text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#050505]"
+            className={`group relative inline-flex items-center gap-3 overflow-hidden rounded-full border bg-[#050505]/70 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.22em] text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#050505] ${
+              botBeat === "contact" ? "border-white" : "border-[#555555]"
+            }`}
           >
             <span className="relative flex h-2 w-2 items-center justify-center">
               <span className="h-2 w-2 rounded-full bg-white transition-all duration-300 group-hover:scale-125 group-hover:bg-[#050505]" />
@@ -156,14 +252,30 @@ export default function HeroSection({ ready = true }: HeroSectionProps) {
           </MagneticButton>
         </motion.div>
 
-        <div className="overflow-hidden">
+        <div className="overflow-visible">
           <motion.button
             type="button"
             onClick={() => scrollToSection("about")}
             initial={{ y: "110%", opacity: 0 }}
-            animate={ready ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }}
-            transition={{ duration: 0.75, delay: 0.6, ease: EASE }}
-            className="group flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#999999] transition-colors duration-300 hover:text-white sm:text-[11px]"
+            animate={
+              !ready
+                ? { y: "110%", opacity: 0 }
+                : botBeat === "scroll"
+                ? { y: [0, 4, -2, 4, 0], x: 0, rotate: 0, opacity: 1 }
+                : botBeat === "bored_juggle"
+                ? { x: [-22, 4, -22], y: [-12, 4, -12], rotate: [7, -6, 7], opacity: 1 }
+                : botBeat === "bored_nap"
+                ? { x: 0, y: 4, rotate: 2, opacity: 0.72 }
+                : { y: "0%", x: 0, rotate: 0, opacity: 1 }
+            }
+            transition={
+              botBeat === "scroll" || botBeat === "bored_juggle"
+                ? { repeat: Infinity, duration: 2.2, ease: "easeInOut" }
+                : { type: "spring", stiffness: 130, damping: 18 }
+            }
+            className={`group flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 hover:text-white sm:text-[11px] ${
+              botBeat === "scroll" ? "text-white" : "text-[#999999]"
+            }`}
           >
             <span className="transition-transform duration-300 group-hover:translate-y-0.5">
               {PORTFOLIO_COPY.scrollCue}

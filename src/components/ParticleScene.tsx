@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import ParticlePortrait from "./ParticlePortrait";
 import ParticleBackground from "./ParticleBackground";
+import type { BotBeat } from "@/lib/particleSculptor";
 
 function detectWebGL(): boolean {
   if (typeof window === "undefined") return true;
@@ -56,7 +57,13 @@ function WebGLFallback() {
   );
 }
 
-export default function ParticleScene({ ready = true }: { ready?: boolean }) {
+export default function ParticleScene({
+  ready = true,
+  botBeat = null,
+}: {
+  ready?: boolean;
+  botBeat?: BotBeat;
+}) {
   const [mounted, setMounted] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
@@ -163,6 +170,7 @@ export default function ParticleScene({ ready = true }: { ready?: boolean }) {
           pointerNdcRef={pointerNdcRef}
           reducedMotion={reducedMotion}
           ready={ready}
+          botBeat={botBeat}
         />
       </Canvas>
       <div className="vignette-overlay pointer-events-none absolute inset-0" />

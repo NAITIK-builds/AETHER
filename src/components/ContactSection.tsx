@@ -3,12 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PORTFOLIO_COPY } from "@/data/portfolio";
+import { motion } from "framer-motion";
+import { PORTFOLIO_COPY, type BotBeat } from "@/data/portfolio";
 import MagneticButton from "./MagneticButton";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ContactSection() {
+interface ContactSectionProps {
+  botBeat?: BotBeat;
+}
+
+export default function ContactSection({ botBeat = null }: ContactSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -56,6 +61,7 @@ export default function ContactSection() {
       display: PORTFOLIO_COPY.contact.email,
       href: `mailto:${PORTFOLIO_COPY.contact.email}`,
       external: false,
+      beatKey: "contact_email" as const,
     },
     {
       index: "02",
@@ -63,6 +69,7 @@ export default function ContactSection() {
       display: "NAITIK-builds",
       href: PORTFOLIO_COPY.contact.github,
       external: true,
+      beatKey: "contact_github" as const,
     },
     {
       index: "03",
@@ -70,6 +77,7 @@ export default function ContactSection() {
       display: "Naitik Vishwakarma",
       href: PORTFOLIO_COPY.contact.linkedin,
       external: true,
+      beatKey: "contact_linkedin" as const,
     },
   ];
 
@@ -110,14 +118,27 @@ export default function ContactSection() {
           data-contact-reveal
           className="flex flex-wrap items-center gap-4"
         >
-          <MagneticButton
-            href={`mailto:${PORTFOLIO_COPY.contact.email}`}
-            ariaLabel="Send email to Naitik Vishwakarma"
-            className="group inline-flex items-center gap-3 rounded-full border border-white bg-white px-7 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-[#050505] transition-all duration-300 hover:bg-transparent hover:text-white"
+          <motion.div
+            animate={
+              botBeat === "contact_build"
+                ? { y: [0, -5, 0, -4, 0], rotate: [0, -3, 3, -2, 2, 0] }
+                : { y: 0, rotate: 0 }
+            }
+            transition={
+              botBeat === "contact_build"
+                ? { repeat: Infinity, duration: 2.2, ease: "easeInOut" }
+                : { type: "spring", stiffness: 150, damping: 18 }
+            }
           >
-            <span className="h-2 w-2 rounded-full bg-[#050505] transition-colors group-hover:bg-white" />
-            <span>SEND EMAIL</span>
-          </MagneticButton>
+            <MagneticButton
+              href={`mailto:${PORTFOLIO_COPY.contact.email}`}
+              ariaLabel="Send email to Naitik Vishwakarma"
+              className="group inline-flex items-center gap-3 rounded-full border border-white bg-white px-7 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-[#050505] transition-all duration-300 hover:bg-transparent hover:text-white"
+            >
+              <span className="h-2 w-2 rounded-full bg-[#050505] transition-colors group-hover:bg-white" />
+              <span>SEND EMAIL</span>
+            </MagneticButton>
+          </motion.div>
 
           <MagneticButton
             onClick={handleCopyEmail}
@@ -137,25 +158,38 @@ export default function ContactSection() {
           data-contact-reveal
           className="grid grid-cols-1 gap-8 border-t border-[#555555]/40 pt-10 sm:grid-cols-3"
         >
-          {channels.map((ch) => (
-            <a
-              key={ch.label}
-              href={ch.href}
-              target={ch.external ? "_blank" : undefined}
-              rel={ch.external ? "noopener noreferrer" : undefined}
-              className="group relative flex flex-col gap-2.5 border-b border-white/10 pb-4 transition-colors duration-300 hover:border-white/60"
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#777777]">
-                <span>{`${ch.index} // ${ch.label}`}</span>
-                <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white">
-                  ↗
+          {channels.map((ch) => {
+            const isPinged = botBeat === ch.beatKey;
+            return (
+              <a
+                key={ch.label}
+                href={ch.href}
+                target={ch.external ? "_blank" : undefined}
+                rel={ch.external ? "noopener noreferrer" : undefined}
+                className={`group relative flex flex-col gap-2.5 border-b pb-4 transition-all duration-300 hover:border-white/60 ${
+                  isPinged
+                    ? "-translate-y-1 border-white"
+                    : "border-white/10"
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-[#777777]">
+                  <span className={isPinged ? "text-white" : ""}>
+                    {`${ch.index} // ${ch.label}`}
+                  </span>
+                  <span
+                    className={`transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white ${
+                      isPinged ? "text-white" : ""
+                    }`}
+                  >
+                    ↗
+                  </span>
+                </div>
+                <span className="text-base font-light tracking-tight text-[#E5E5E5] transition-colors duration-300 group-hover:text-white">
+                  {ch.display}
                 </span>
-              </div>
-              <span className="text-base font-light tracking-tight text-[#E5E5E5] transition-colors duration-300 group-hover:text-white">
-                {ch.display}
-              </span>
-            </a>
-          ))}
+              </a>
+            );
+          })}
         </div>
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-8 font-mono text-[10px] uppercase tracking-[0.2em] text-[#777777] sm:flex-row sm:items-center">

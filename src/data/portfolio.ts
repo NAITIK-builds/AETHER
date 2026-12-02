@@ -1,3 +1,5 @@
+export type { BotBeat, SectionId } from "@/lib/particleSculptor";
+
 export interface ProjectItem {
   id: string;
   index: string;

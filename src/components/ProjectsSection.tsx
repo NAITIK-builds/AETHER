@@ -3,13 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PROJECTS } from "@/data/portfolio";
+import { PROJECTS, type BotBeat } from "@/data/portfolio";
 import MagneticButton from "./MagneticButton";
 import ProjectPreview from "./ProjectPreview";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ProjectsSection() {
+interface ProjectsSectionProps {
+  botBeat?: BotBeat;
+}
+
+const BEAT_PROJECT_MAP: Partial<Record<Exclude<BotBeat, null>, string>> = {
+  proj_papr: "papr",
+  proj_artery: "arterysync",
+  proj_civitas: "civitas",
+};
+
+export default function ProjectsSection({
+  botBeat = null,
+}: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -35,6 +47,8 @@ export default function ProjectsSection() {
 
     return () => ctx.revert();
   }, []);
+
+  const botTargetId = botBeat ? BEAT_PROJECT_MAP[botBeat] ?? null : null;
 
   const scrollToProject = (id: string) => {
     const el = document.getElementById(`project-${id}`);
@@ -72,26 +86,38 @@ export default function ProjectsSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {PROJECTS.map((project) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => scrollToProject(project.id)}
-              className="group flex items-center gap-2 border border-[#555555]/40 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#999999] transition-colors duration-300 hover:border-white hover:text-white"
-            >
-              <span className="text-[#555555] transition-colors group-hover:text-white">
-                {project.index}
-              </span>
-              <span>{project.title}</span>
-            </button>
-          ))}
+          {PROJECTS.map((project) => {
+            const highlighted = botTargetId === project.id;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => scrollToProject(project.id)}
+                className={`group flex items-center gap-2 border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] transition-all duration-300 hover:border-white hover:text-white ${
+                  highlighted
+                    ? "-translate-y-1 border-white text-white"
+                    : "border-[#555555]/40 text-[#999999]"
+                }`}
+              >
+                <span
+                  className={`transition-colors group-hover:text-white ${
+                    highlighted ? "text-white" : "text-[#555555]"
+                  }`}
+                >
+                  {project.index}
+                </span>
+                <span>{project.title}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Editorial Project Showcase */}
       <div className="space-y-20 sm:space-y-28">
         {PROJECTS.map((project) => {
-          const isHovered = hoveredId === project.id;
+          const isBotReading = botTargetId === project.id;
+          const isHovered = hoveredId === project.id || isBotReading;
           return (
             <article
               key={project.id}
@@ -100,17 +126,27 @@ export default function ProjectsSection() {
               data-cursor="project"
               onMouseEnter={() => setHoveredId(project.id)}
               onMouseLeave={() => setHoveredId(null)}
-              className="group relative grid grid-cols-1 gap-8 border-t border-[#555555]/40 pt-10 transition-colors duration-500 hover:border-white/60 lg:grid-cols-12 lg:gap-12 lg:pt-12"
+              className={`group relative grid grid-cols-1 gap-8 border-t pt-10 transition-colors duration-500 hover:border-white/60 lg:grid-cols-12 lg:gap-12 lg:pt-12 ${
+                isBotReading ? "border-white/70" : "border-[#555555]/40"
+              }`}
             >
               {/* Left editorial metadata & description */}
               <div className="flex flex-col justify-between space-y-8 lg:col-span-6">
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#999999]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#555555] transition-colors duration-300 group-hover:bg-white" />
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 group-hover:bg-white ${
+                          isBotReading ? "bg-white" : "bg-[#555555]"
+                        }`}
+                      />
                       <span>{project.category}</span>
                     </div>
-                    <span className="font-mono text-2xl font-extralight tracking-tight text-white/15 transition-colors duration-500 group-hover:text-white/40 sm:text-3xl">
+                    <span
+                      className={`font-mono text-2xl font-extralight tracking-tight transition-colors duration-500 group-hover:text-white/40 sm:text-3xl ${
+                        isBotReading ? "text-white/45" : "text-white/15"
+                      }`}
+                    >
                       {project.index}
                     </span>
                   </div>
@@ -120,7 +156,9 @@ export default function ProjectsSection() {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-baseline gap-3 transition-transform duration-500 group-hover:translate-x-1.5"
+                      className={`inline-flex items-baseline gap-3 transition-transform duration-500 group-hover:translate-x-1.5 ${
+                        isBotReading ? "translate-x-1.5" : ""
+                      }`}
                     >
                       <span>{project.title}</span>
                       <span className="font-mono text-lg font-normal text-[#666666] transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white">
@@ -152,7 +190,11 @@ export default function ProjectsSection() {
                       {project.technologies.map((tech) => (
                         <span
                           key={tech}
-                          className="border border-[#555555]/45 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#999999] transition-colors duration-300 group-hover:border-[#555555] group-hover:text-white"
+                          className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-300 group-hover:border-[#555555] group-hover:text-white ${
+                            isBotReading
+                              ? "border-[#777777] text-white"
+                              : "border-[#555555]/45 text-[#999999]"
+                          }`}
                         >
                           {tech}
                         </span>
@@ -179,6 +221,7 @@ export default function ProjectsSection() {
                   variant={project.previewVariant}
                   liveUrl={project.liveUrl}
                   isHovered={isHovered}
+                  botAutoPlay={isBotReading}
                 />
               </div>
             </article>

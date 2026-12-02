@@ -3,16 +3,36 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { NAV_ITEMS } from "@/data/portfolio";
+import type { BotBeat } from "@/lib/particleSculptor";
 
 interface NavigationProps {
   ready?: boolean;
+  botBeat?: BotBeat;
 }
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export default function Navigation({ ready = true }: NavigationProps) {
+export default function Navigation({
+  ready = true,
+  botBeat = null,
+}: NavigationProps) {
   const [activeId, setActiveId] = useState<string>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [botWaveIdx, setBotWaveIdx] = useState<number>(-1);
+
+  useEffect(() => {
+    if (botBeat !== "nav") {
+      setBotWaveIdx(-1);
+      return;
+    }
+    let idx = 0;
+    setBotWaveIdx(0);
+    const id = setInterval(() => {
+      idx = (idx + 1) % NAV_ITEMS.length;
+      setBotWaveIdx(idx);
+    }, 450);
+    return () => clearInterval(id);
+  }, [botBeat]);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -82,15 +102,34 @@ export default function Navigation({ ready = true }: NavigationProps) {
           />
           {NAV_ITEMS.map((item, idx) => {
             const isActive = activeId === item.id;
+            const isBotPoking = botWaveIdx === idx;
             return (
               <motion.button
                 key={item.id}
                 type="button"
                 initial={{ opacity: 0, x: -14 }}
-                animate={ready ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
+                animate={
+                  !ready
+                    ? { opacity: 0, x: -14 }
+                    : isBotPoking
+                    ? { opacity: 1, x: 8, rotate: 0 }
+                    : botBeat === "bored_juggle"
+                    ? {
+                        opacity: 1,
+                        x: idx % 2 === 0 ? 12 : -4,
+                        rotate: idx % 2 === 0 ? 4 : -4,
+                      }
+                    : botBeat === "bored_dizzy"
+                    ? {
+                        opacity: 1,
+                        x: Math.sin(idx * 1.1) * 6,
+                        rotate: idx % 2 === 0 ? -3 : 3,
+                      }
+                    : { opacity: 1, x: 0, rotate: 0 }
+                }
                 transition={{
-                  duration: 0.55,
-                  delay: 0.32 + idx * 0.055,
+                  duration: isBotPoking ? 0.2 : 0.55,
+                  delay: isBotPoking ? 0 : 0.32 + idx * 0.055,
                   ease: EASE,
                 }}
                 onClick={() => handleNavigate(item.href)}
@@ -105,27 +144,30 @@ export default function Navigation({ ready = true }: NavigationProps) {
                 )}
 
                 <span
-                  className={`font-mono text-[10px] transition-colors duration-300 ${isActive
-                    ? "text-white"
-                    : "text-[#555555] group-hover:text-[#999999]"
-                    }`}
+                  className={`font-mono text-[10px] transition-colors duration-300 ${
+                    isActive || isBotPoking
+                      ? "text-white"
+                      : "text-[#555555] group-hover:text-[#999999]"
+                  }`}
                 >
                   {String(idx + 1).padStart(2, "0")}
                 </span>
 
                 <span
                   aria-hidden="true"
-                  className={`h-px transition-all duration-300 ${isActive
-                    ? "w-3 bg-white"
-                    : "w-0 bg-[#999999] group-hover:w-2.5"
-                    }`}
+                  className={`h-px transition-all duration-300 ${
+                    isActive || isBotPoking
+                      ? "w-3 bg-white"
+                      : "w-0 bg-[#999999] group-hover:w-2.5"
+                  }`}
                 />
 
                 <span
-                  className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-300 ${isActive
-                    ? "text-white"
-                    : "text-[#888888] group-hover:text-white"
-                    }`}
+                  className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-all duration-300 ${
+                    isActive || isBotPoking
+                      ? "text-white"
+                      : "text-[#888888] group-hover:text-white"
+                  }`}
                 >
                   {item.label}
                 </span>
